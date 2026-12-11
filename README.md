@@ -1,5 +1,6 @@
 # dormand
 ![tests](https://github.com/arjunpawar2007ap-arch/dormand/actions/workflows/tests.yml/badge.svg)
+[![PyPI](https://img.shields.io/pypi/v/dormand)](https://pypi.org/project/dormand/)
 
 From-scratch ODE and PDE solvers in Python and NumPy, with convergence tests for every method.
 
@@ -11,7 +12,7 @@ Named after Dormand and Prince, whose 1980 embedded Runge-Kutta pair is the back
 
 ## Install
 
-    pip install -e ".[dev]"
+    pip install dormand
 
 ## Quick example
 
