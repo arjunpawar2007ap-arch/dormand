@@ -7,6 +7,8 @@ Named after Dormand and Prince, whose 1980 embedded Runge-Kutta pair is the back
 
 ![Convergence of fixed-step methods](docs/convergence.png)
 
+![Lorenz attractor](docs/lorenz.png)
+
 ## Install
 
     pip install -e ".[dev]"
