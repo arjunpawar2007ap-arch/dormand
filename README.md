@@ -21,7 +21,7 @@ Named after Dormand and Prince, whose 1980 embedded Runge-Kutta pair is the back
 ## Status
 
 - [x] Euler, midpoint, RK4 with convergence-order tests
-- [ ] Adaptive Dormand-Prince RK45
+- [x] Adaptive Dormand-Prince RK45
 - [ ] Stiff solvers (implicit Euler, BDF)
 - [ ] PDEs via method of lines
 
