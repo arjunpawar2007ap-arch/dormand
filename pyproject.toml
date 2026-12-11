@@ -5,14 +5,26 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dormand"
 version = "0.1.0"
-description = "A from-scratch ODE and PDE solver library focused on numerical accuracy and clarity."
+description = "From-scratch ODE and PDE solvers in Python and NumPy, built around the Dormand-Prince RK45 method."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Arjun Pawar" }]
+keywords = ["ode", "runge-kutta", "dormand-prince", "numerical-methods", "scientific-computing"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
 dependencies = ["numpy"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8,<9", "matplotlib", "scipy"]
+dev = ["pytest>=8,<9", "matplotlib", "scipy", "build", "twine"]
+
+[project.urls]
+Homepage = "https://github.com/arjunpawar2007ap-arch/dormand"
+Issues = "https://github.com/arjunpawar2007ap-arch/dormand/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

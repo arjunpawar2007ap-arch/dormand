@@ -5,9 +5,9 @@ From-scratch ODE and PDE solvers in Python and NumPy, with convergence tests for
 
 Named after Dormand and Prince, whose 1980 embedded Runge-Kutta pair is the backbone of adaptive ODE solving.
 
-![Convergence of fixed-step methods](docs/convergence.png)
+![Convergence of fixed-step methods](https://raw.githubusercontent.com/arjunpawar2007ap-arch/dormand/main/docs/convergence.png)
 
-![Lorenz attractor](docs/lorenz.png)
+![Lorenz attractor](https://raw.githubusercontent.com/arjunpawar2007ap-arch/dormand/main/docs/lorenz.png)
 
 ## Install
 
