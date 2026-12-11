@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dormand"
+version = "0.1.0"
+description = "A from-scratch ODE and PDE solver library focused on numerical accuracy and clarity."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9", "matplotlib", "scipy"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
