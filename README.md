@@ -1,4 +1,5 @@
 # dormand
+![tests](https://github.com/arjunpawar2007ap-arch/dormand/actions/workflows/tests.yml/badge.svg)
 
 From-scratch ODE and PDE solvers in Python and NumPy, with convergence tests for every method.
 
