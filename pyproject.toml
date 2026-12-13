@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dormand"
-version = "0.1.0"
-description = "From-scratch ODE and PDE solvers in Python and NumPy, built around the Dormand-Prince RK45 method."
+version = "0.2.0"
+description = "From-scratch ODE and PDE solvers in NumPy: Dormand-Prince RK45, stiff solvers and method of lines, with convergence tests."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Arjun Pawar" }]
-keywords = ["ode", "runge-kutta", "dormand-prince", "numerical-methods", "scientific-computing"]
+keywords = ["ode", "pde", "runge-kutta", "dormand-prince", "stiff", "method-of-lines", "numerical-methods", "scientific-computing"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Intended Audience :: Science/Research",
@@ -25,6 +25,10 @@ dev = ["pytest>=8,<9", "matplotlib", "scipy", "build", "twine"]
 [project.urls]
 Homepage = "https://github.com/arjunpawar2007ap-arch/dormand"
 Issues = "https://github.com/arjunpawar2007ap-arch/dormand/issues"
+Changelog = "https://github.com/arjunpawar2007ap-arch/dormand/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

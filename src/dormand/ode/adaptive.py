@@ -1,28 +1,19 @@
-from dataclasses import dataclass
 import numpy as np
 
-C = [0, 1/5, 3/10, 4/5, 8/9, 1, 1]
+from ..result import Solution
+from .events import locate, prepare
+
+C = [0, 1 / 5, 3 / 10, 4 / 5, 8 / 9, 1, 1]
 A = [
     [],
-    [1/5],
-    [3/40, 9/40],
-    [44/45, -56/15, 32/9],
-    [19372/6561, -25360/2187, 64448/6561, -212/729],
-    [9017/3168, -355/33, 46732/5247, 49/176, -5103/18656],
-    [35/384, 0, 500/1113, 125/192, -2187/6784, 11/84], 
+    [1 / 5],
+    [3 / 40, 9 / 40],
+    [44 / 45, -56 / 15, 32 / 9],
+    [19372 / 6561, -25360 / 2187, 64448 / 6561, -212 / 729],
+    [9017 / 3168, -355 / 33, 46732 / 5247, 49 / 176, -5103 / 18656],
+    [35 / 384, 0, 500 / 1113, 125 / 192, -2187 / 6784, 11 / 84],  
 ]
-# E = (5th-order weights) - (4th-order weights): multiplying the stages by E gives the error estimate
-E = [71/57600, 0, -71/16695, 71/1920, -17253/339200, 22/525, -1/40]
-
-
-@dataclass
-class Solution:
-    t: np.ndarray
-    y: np.ndarray          
-    nfev: int
-    n_accepted: int
-    n_rejected: int
-    success: bool
+E = [71 / 57600, 0, -71 / 16695, 71 / 1920, -17253 / 339200, 22 / 525, -1 / 40]
 
 
 def dopri5_step(f, t, y, h, k1):
@@ -41,7 +32,7 @@ def _rms(x):
     return np.sqrt(np.mean(np.square(x)))
 
 
-def _initial_step(f, t0, y0, f0, rtol, atol):
+def initial_step(f, t0, y0, f0, rtol, atol):
     scale = atol + rtol * np.abs(y0)
     d0, d1 = _rms(y0 / scale), _rms(f0 / scale)
     h0 = 1e-6 if (d0 < 1e-5 or d1 < 1e-5) else 0.01 * d0 / d1
@@ -54,45 +45,93 @@ def _initial_step(f, t0, y0, f0, rtol, atol):
     return min(100 * h0, h1)
 
 
-def solve_adaptive(f, t_span, y0, rtol=1e-6, atol=1e-9, h0=None, max_steps=100_000):
-    t0, tf = t_span
-    t = float(t0)
-    y = np.atleast_1d(np.asarray(y0, dtype=float))
-    k1 = np.asarray(f(t, y), dtype=float)
+def solve_adaptive(f, t_span, y0, rtol=1e-6, atol=1e-9, h0=None,
+                   max_step=np.inf, max_steps=100_000, events=None):
+    t0, tf = float(t_span[0]), float(t_span[1])
+    if tf <= t0:
+        raise ValueError("t_span must satisfy t_span[0] < t_span[1]")
+
+    def fun(t, y):
+        return np.asarray(f(t, y), dtype=float)
+
+    t = t0
+    y = np.atleast_1d(np.asarray(y0, dtype=float)).copy()
+    k1 = fun(t, y)
     nfev = 1
     if h0 is None:
-        h = _initial_step(f, t, y, k1, rtol, atol)
+        h = initial_step(fun, t, y, k1, rtol, atol)
         nfev += 1
     else:
-        h = h0
+        h = float(h0)
 
-    ts, ys = [t], [y]
+    evs = prepare(events)
+    g_old = [float(e(t, y)) for e in evs]
+    t_hits = [[] for _ in evs]
+    y_hits = [[] for _ in evs]
+
+    ts, ys, fs = [t], [y], [k1]
     n_acc = n_rej = 0
+
+    def finish(success, message):
+        return Solution(
+            t=np.array(ts), y=np.array(ys), nfev=nfev, success=success,
+            message=message, n_accepted=n_acc, n_rejected=n_rej,
+            dydt=np.array(fs),
+            t_events=[np.array(v) for v in t_hits],
+            y_events=[np.array(v).reshape(-1, y.size) for v in y_hits],
+        )
 
     while t < tf:
         if n_acc + n_rej >= max_steps:
-            return Solution(np.array(ts), np.array(ys), nfev, n_acc, n_rej, False)
+            return finish(False, f"max_steps ({max_steps}) reached at t={t:.6g}")
 
+        h = min(h, max_step)
         last = h >= tf - t
         if last:
             h = tf - t
 
-        y_new, err, k7 = dopri5_step(f, t, y, h, k1)
+        y_new, err, k7 = dopri5_step(fun, t, y, h, k1)
         nfev += 6
 
         scale = atol + rtol * np.maximum(np.abs(y), np.abs(y_new))
         err_norm = _rms(err / scale)
 
-        if err_norm <= 1.0:                       
-            t = tf if last else t + h
-            y, k1 = y_new, k7                    
+        if not np.isfinite(err_norm):         
+            n_rej += 1
+            h *= 0.2
+            continue
+
+        if err_norm <= 1.0:                    
+            t_new = tf if last else t + h
+
+            if evs:
+                g_new = [float(e(t_new, y_new)) for e in evs]
+                hits = locate(evs, t, y, k1, t_new, y_new, k7, g_old, g_new)
+                stop = None
+                for t_ev, y_ev, i, terminal in hits:
+                    t_hits[i].append(t_ev)
+                    y_hits[i].append(y_ev)
+                    if terminal:
+                        stop = (t_ev, y_ev)
+                        break
+                if stop is not None:
+                    t_ev, y_ev = stop
+                    ts.append(t_ev)
+                    ys.append(y_ev)
+                    fs.append(fun(t_ev, y_ev))
+                    nfev += 1
+                    n_acc += 1
+                    return finish(True, "terminated by event")
+                g_old = g_new
+
+            t, y, k1 = t_new, y_new, k7        
             ts.append(t)
             ys.append(y)
+            fs.append(k1)
             n_acc += 1
-            factor = 5.0 if err_norm == 0 else min(5.0, 0.9 * err_norm ** (-1 / 5))
-            h *= factor
-        else:                                     
+            h *= 5.0 if err_norm == 0 else min(5.0, 0.9 * err_norm ** (-1 / 5))
+        else:                                 
             n_rej += 1
             h *= max(0.2, 0.9 * err_norm ** (-1 / 5))
 
-    return Solution(np.array(ts), np.array(ys), nfev, n_acc, n_rej, True)
+    return finish(True, "reached end of interval")
