@@ -2,7 +2,7 @@
   <img src="https://raw.githubusercontent.com/arjunpawar2007ap-arch/dormand/main/docs/dormand-logo.svg" width="360" alt="dormand logo">
 </p>
 
-[![tests](https://github.com/arjunpawar2007ap-arch/dormand/actions/workflows/tests.yml/badge.svg)](https://github.com/arjunpawar2007ap-arch/dormand/actions)
+[![tests](https://github.com/arjunpawar2007ap-arch/dormand/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/arjunpawar2007ap-arch/dormand/actions)
 [![PyPI](https://img.shields.io/pypi/v/dormand)](https://pypi.org/project/dormand/)
 
 ODE and PDE solvers written from scratch on NumPy, built for **clarity and verifiability**:
