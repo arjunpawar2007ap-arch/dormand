@@ -6,7 +6,9 @@
 [![PyPI](https://img.shields.io/pypi/v/dormand?label=pypi&cacheSeconds=300)](https://pypi.org/project/dormand/)
 
 ODE and PDE solvers written from scratch on NumPy, built for **clarity and verifiability**:
-every method ships with its math, and its order of accuracy is checked by an automated test.
+Started as a follow-on to a numerical methods course (ME225), and grew from RK4 into adaptive,
+stiff and PDE solvers.
+Every method ships with its math, and its order of accuracy is checked by an automated test.
 
 Named after Dormand and Prince, whose 1980 embedded Runge-Kutta pair is the backbone of
 adaptive ODE solving.
