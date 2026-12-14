@@ -3,7 +3,7 @@
 </p>
 
 [![tests](https://github.com/arjunpawar2007ap-arch/dormand/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/arjunpawar2007ap-arch/dormand/actions)
-[![PyPI](https://img.shields.io/pypi/v/dormand)](https://pypi.org/project/dormand/)
+[![PyPI](https://img.shields.io/pypi/v/dormand?label=pypi&cacheSeconds=300)](https://pypi.org/project/dormand/)
 
 ODE and PDE solvers written from scratch on NumPy, built for **clarity and verifiability**:
 every method ships with its math, and its order of accuracy is checked by an automated test.
